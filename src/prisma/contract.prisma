@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Producto {
+  id               Int       @id @default(autoincrement())
+  nombre           String    @unique
+  categoriaId      Int
+  categoria        Categoria @relation(fields: [categoriaId], references: [id])
+  marca            String
+  slug             String    @unique
+  descripcion      String
+  especificaciones String?
+  garantia         Int
+  precio           Int
+  stock            Int
+  activo           Boolean
+  creadoEl         DateTime  @default(now())
+  actualizadoEl    DateTime  @updatedAt
+
+  imagenes   ImagenProducto[]
+  ordenItems OrdenItem[]
+}
+
+model Categoria {
+  id       Int      @id @default(autoincrement())
+  nombre   String   @unique
+  slug     String   @unique
+  activo   Boolean
+  creadoEl DateTime @default(now())
+
+  productos Producto[]
+}
+
+model ImagenProducto {
+  id         Int      @id @default(autoincrement())
+  productoId Int
+  producto   Producto @relation(fields: [productoId], references: [id])
+  url        String   @unique
+  texto      String
+  posicion   Int      @unique
+  creadoEl   DateTime @default(now())
+}
+
+model Orden {
+  id               Int         @id @default(autoincrement())
+  numeroOrden      String
+  estado           EstadoEnvio
+  metodoEnvio      MetodoEnvio
+  costoEnvio       Decimal
+  direccionCliente String
+  telefonoCliente  String
+  nombreCliente    String
+  total            Int
+  trackingToken    String      @unique
+  items            OrdenItem[]
+  pagos            Pago[]
+}
+
+model OrdenItem {
+  id             Int      @id @default(autoincrement())
+  ordenId        Int
+  orden          Orden    @relation(fields: [ordenId], references: [id])
+  productoId     Int
+  producto       Producto @relation(fields: [productoId], references: [id])
+  nombreProducto String
+  precioUnitario Int
+  cantidad       Int
+}
+
+model Pago {
+  id          Int        @id @default(autoincrement())
+  ordenId     Int
+  orden       Orden      @relation(fields: [ordenId], references: [id])
+  provider    String
+  referencia  String
+  proveedorId Int
+  estado      EstadoPago
+}
+
+enum EstadoPago {
+  PENDIENTE
+  APROBADO
+  RECHAZADO
+  CANCELADO
+  REINTEGRADO
+}
+
+enum EstadoEnvio {
+  PAGO_PENDIENTE
+  PAGADO
+  PREPARANDO
+  LISTO_PARA_ENTREGA
+  CANCELADO
+  DEVUELTO
+}
+
+enum MetodoEnvio {
+  ENTREGA
+  SIN_ENVIO
+}
